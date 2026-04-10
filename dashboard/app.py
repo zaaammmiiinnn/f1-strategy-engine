@@ -395,7 +395,7 @@ with tab1:
             apply_layout(fig_laps, f"Lap Times — {driver}")
             fig_laps.update_yaxes(title="Lap Time (seconds)", autorange="reversed")
             fig_laps.update_xaxes(title="Lap Number")
-            st.plotly_chart(fig_laps, use_container_width=True)
+            st.plotly_chart(fig_laps, width="stretch")
 
             # Tire strategy visualization (all drivers)
             st.markdown("### 🔧 Tire Strategy Overview (All Drivers)")
@@ -428,7 +428,7 @@ with tab1:
             apply_layout(fig_strat, "Tire Strategy — All Drivers")
             fig_strat.update_xaxes(title="Lap Number")
             fig_strat.update_layout(barmode="stack", height=600)
-            st.plotly_chart(fig_strat, use_container_width=True)
+            st.plotly_chart(fig_strat, width="stretch")
 
         else:
             st.warning("No valid lap time data available for this driver.")
@@ -452,7 +452,7 @@ with tab2:
                     comparison.style.highlight_min(subset=["test_rmse"], color="#1a4d2e")
                     .highlight_max(subset=["test_r2"], color="#1a4d2e")
                     .format("{:.4f}"),
-                    use_container_width=True,
+                    width="stretch",
                 )
                 
                 # Degradation curves
@@ -476,7 +476,7 @@ with tab2:
                     apply_layout(fig_deg, f"Predicted Tire Degradation ({best_model_name})")
                     fig_deg.update_xaxes(title="Tire Age (Laps)")
                     fig_deg.update_yaxes(title="Predicted Lap Time (s)")
-                    st.plotly_chart(fig_deg, use_container_width=True)
+                    st.plotly_chart(fig_deg, width="stretch")
                 
                 # Feature importance
                 st.markdown("#### Feature Importance")
@@ -493,7 +493,7 @@ with tab2:
                     ))
                     apply_layout(fig_imp, f"Feature Importance — {model_name}")
                     fig_imp.update_layout(height=400, yaxis=dict(autorange="reversed"))
-                    st.plotly_chart(fig_imp, use_container_width=True)
+                    st.plotly_chart(fig_imp, width="stretch")
 
             except Exception as e:
                 st.error(f"Modeling error: {e}")
@@ -552,7 +552,7 @@ with tab3:
             comparison[available].style.format("{:.3f}").highlight_min(
                 subset=["mean_time"], color="#1a4d2e"
             ),
-            use_container_width=True,
+            width="stretch",
         )
 
         # Position distribution chart
@@ -580,7 +580,7 @@ with tab3:
         fig_pos.update_xaxes(title="Position", dtick=1)
         fig_pos.update_yaxes(title="Probability", tickformat=".0%")
         fig_pos.update_layout(barmode="group")
-        st.plotly_chart(fig_pos, use_container_width=True)
+        st.plotly_chart(fig_pos, width="stretch")
 
         # Race time distribution
         st.markdown("#### Race Time Distribution")
@@ -599,7 +599,7 @@ with tab3:
         fig_time.update_xaxes(title="Total Time (seconds)")
         fig_time.update_yaxes(title="Count")
         fig_time.update_layout(barmode="overlay")
-        st.plotly_chart(fig_time, use_container_width=True)
+        st.plotly_chart(fig_time, width="stretch")
 
 # ─── Tab 4: RL Agent ────────────────────────────────
 
@@ -673,7 +673,7 @@ with tab4:
         apply_layout(fig_reward, "Training Reward Over Episodes")
         fig_reward.update_xaxes(title="Episode")
         fig_reward.update_yaxes(title="Total Reward")
-        st.plotly_chart(fig_reward, use_container_width=True)
+        st.plotly_chart(fig_reward, width="stretch")
         
         # RL vs Rule-Based comparison
         comp_data = trainer.get_comparison_data()
@@ -705,7 +705,7 @@ with tab4:
             fig_comp.update_yaxes(title="Position", autorange="reversed", row=1, col=2)
             fig_comp.update_xaxes(title="Episode")
             fig_comp.update_layout(height=450)
-            st.plotly_chart(fig_comp, use_container_width=True)
+            st.plotly_chart(fig_comp, width="stretch")
         
         # Epsilon decay
         fig_eps = go.Figure(go.Scatter(
@@ -719,7 +719,7 @@ with tab4:
         apply_layout(fig_eps, "Exploration Rate (Epsilon) Decay")
         fig_eps.update_xaxes(title="Episode")
         fig_eps.update_yaxes(title="Epsilon")
-        st.plotly_chart(fig_eps, use_container_width=True)
+        st.plotly_chart(fig_eps, width="stretch")
     
     else:
         st.markdown("""
@@ -830,7 +830,7 @@ with tab5:
             apply_layout(fig_position, "Race Position")
             fig_position.update_yaxes(title="Position", autorange="reversed", dtick=1)
             fig_position.update_xaxes(title="Lap")
-            st.plotly_chart(fig_position, use_container_width=True)
+            st.plotly_chart(fig_position, width="stretch")
             
             # Q-value heatmap
             st.markdown("#### 🧠 AI Action Scores by Lap")
@@ -854,7 +854,7 @@ with tab5:
             apply_layout(fig_heat, "Q-Values (Action Preference) Over Race")
             fig_heat.update_xaxes(title="Lap")
             fig_heat.update_layout(height=350)
-            st.plotly_chart(fig_heat, use_container_width=True)
+            st.plotly_chart(fig_heat, width="stretch")
             
             # Confidence over time
             st.markdown("#### 📊 Decision Confidence")
@@ -869,7 +869,7 @@ with tab5:
             apply_layout(fig_conf, "Strategy Confidence Over Race")
             fig_conf.update_xaxes(title="Lap")
             fig_conf.update_yaxes(title="Confidence", tickformat=".0%", range=[0, 1])
-            st.plotly_chart(fig_conf, use_container_width=True)
+            st.plotly_chart(fig_conf, width="stretch")
         
         else:
             st.warning("No race data generated.")

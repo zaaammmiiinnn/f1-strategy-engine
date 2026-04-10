@@ -186,41 +186,26 @@ class RandomForestTireModel(BaseTireModel):
 
 class XGBoostTireModel(BaseTireModel):
     """
-    XGBoost / Gradient Boosting model for tire degradation.
+    Gradient Boosting model for tire degradation.
 
     Best performance for capturing complex non-linear degradation
     patterns with regularization to prevent overfitting.
+    
+    Uses sklearn GradientBoostingRegressor for maximum compatibility.
     """
 
     def __init__(self, config: Dict = None):
-        super().__init__("XGBoost")
+        super().__init__("Gradient Boosting")
         cfg = (config or load_config()).get("tire_model", {}).get("xgboost", {})
         
-        try:
-            from xgboost import XGBRegressor
-            self.model = XGBRegressor(
-                n_estimators=cfg.get("n_estimators", 300),
-                max_depth=cfg.get("max_depth", 8),
-                learning_rate=cfg.get("learning_rate", 0.05),
-                subsample=cfg.get("subsample", 0.8),
-                colsample_bytree=cfg.get("colsample_bytree", 0.8),
-                reg_alpha=cfg.get("reg_alpha", 0.1),
-                reg_lambda=cfg.get("reg_lambda", 1.0),
-                random_state=cfg.get("random_state", 42),
-                n_jobs=-1,
-                verbosity=0,
-            )
-            self._use_xgb = True
-        except Exception:
-            logger.warning("XGBoost not available, falling back to GradientBoosting")
-            self.model = GradientBoostingRegressor(
-                n_estimators=cfg.get("n_estimators", 300),
-                max_depth=cfg.get("max_depth", 8),
-                learning_rate=cfg.get("learning_rate", 0.05),
-                subsample=cfg.get("subsample", 0.8),
-                random_state=cfg.get("random_state", 42),
-            )
-            self._use_xgb = False
+        self.model = GradientBoostingRegressor(
+            n_estimators=cfg.get("n_estimators", 300),
+            max_depth=cfg.get("max_depth", 8),
+            learning_rate=cfg.get("learning_rate", 0.05),
+            subsample=cfg.get("subsample", 0.8),
+            random_state=cfg.get("random_state", 42),
+        )
+        self._use_xgb = False
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> None:
         self.model.fit(X, y)
