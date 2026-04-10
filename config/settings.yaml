@@ -1,0 +1,144 @@
+# ═══════════════════════════════════════════════════════
+# Next-Gen AI Formula 1 Strategy Engine — Configuration
+# ═══════════════════════════════════════════════════════
+
+# ─── Data Engine ─────────────────────────────────────
+data_engine:
+  cache_dir: "cache"
+  default_year: 2024
+  default_gp: "Bahrain"
+  default_session: "R"  # R=Race, Q=Qualifying, FP1/FP2/FP3
+  default_driver: "VER"
+  outlier_threshold: 1.07  # 107% rule for lap time filtering
+  min_lap_time_pct: 0.95   # Minimum as fraction of median
+
+# ─── Tire Model ──────────────────────────────────────
+tire_model:
+  test_size: 0.2
+  cv_folds: 5
+  random_state: 42
+
+  compounds:
+    - "SOFT"
+    - "MEDIUM"
+    - "HARD"
+    - "INTERMEDIATE"
+    - "WET"
+
+  linear:
+    fit_intercept: true
+
+  random_forest:
+    n_estimators: 200
+    max_depth: 12
+    min_samples_split: 5
+    min_samples_leaf: 3
+    random_state: 42
+
+  xgboost:
+    n_estimators: 300
+    max_depth: 8
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    random_state: 42
+
+# ─── Race Simulator ─────────────────────────────────
+simulator:
+  num_laps: 57          # Default race distance
+  pit_stop_loss: 23.0   # Seconds lost in pits (avg)
+  pit_stop_std: 1.5     # Pit stop time variability
+  num_drivers: 20       # Full grid
+  drs_threshold: 1.0    # DRS gap threshold in seconds
+
+  # Traffic effect parameters
+  traffic:
+    max_time_loss: 1.5    # Max seconds lost per lap in traffic
+    min_gap_for_effect: 2.0  # Gap (s) below which traffic affects
+    drs_benefit: 0.3      # DRS time gain per lap
+
+  # Stochastic event probabilities (per lap)
+  stochastic:
+    safety_car_prob: 0.03     # ~3% per lap
+    safety_car_duration_min: 3
+    safety_car_duration_max: 6
+    vsc_prob: 0.02            # ~2% per lap
+    vsc_duration_min: 2
+    vsc_duration_max: 4
+    yellow_flag_prob: 0.01    # ~1% per lap
+    safety_car_lap_time: 120.0  # Neutralized lap time
+
+  # Tire life limits (laps)
+  tire_life:
+    SOFT: 20
+    MEDIUM: 35
+    HARD: 50
+    INTERMEDIATE: 40
+    WET: 35
+
+  # Base lap times per compound (seconds, approximate)
+  compound_base_delta:
+    SOFT: 0.0      # Reference
+    MEDIUM: 0.6    # Slower than soft
+    HARD: 1.2      # Slower than soft
+    INTERMEDIATE: 3.0
+    WET: 5.0
+
+# ─── Monte Carlo ─────────────────────────────────────
+monte_carlo:
+  num_simulations: 500
+  confidence_level: 0.95
+
+# ─── RL Agent ────────────────────────────────────────
+rl_agent:
+  # Network architecture
+  hidden_layers: [128, 128, 64]
+  state_dim: 8
+  action_dim: 4  # Stay, Pit Soft, Pit Medium, Pit Hard
+
+  # Training hyperparameters
+  learning_rate: 0.001
+  gamma: 0.99             # Discount factor
+  epsilon_start: 1.0
+  epsilon_end: 0.01
+  epsilon_decay: 0.9995
+  batch_size: 64
+  target_update_tau: 0.005
+  replay_buffer_size: 100000
+
+  # Training
+  num_episodes: 5000
+  eval_interval: 100
+  save_interval: 500
+  early_stop_reward: -50   # Stop if avg reward above this
+  model_save_path: "models/dqn_agent.pth"
+
+# ─── Strategy ────────────────────────────────────────
+strategy:
+  # Rule-based thresholds
+  rule_based:
+    soft_pit_window: [15, 22]    # Pit lap range for soft
+    medium_pit_window: [25, 35]  # Pit lap range for medium
+    hard_pit_window: [35, 50]    # Pit lap range for hard
+    safety_car_pit_threshold: 10 # Pit if tire age > this during SC
+    undercut_gap_threshold: 2.0  # Undercut if gap < 2s
+
+  # Real-time
+  realtime:
+    quick_sim_count: 100   # Monte Carlo runs for real-time
+    decision_threshold: 0.6  # Confidence for recommendation
+
+# ─── Dashboard ───────────────────────────────────────
+dashboard:
+  theme: "dark"
+  page_title: "F1 Strategy Engine"
+  page_icon: "🏎️"
+  default_tab: "Telemetry"
+
+# ─── Logging ─────────────────────────────────────────
+logging:
+  level: "INFO"
+  log_file: "logs/f1_strategy.log"
+  format: "%(asctime)s | %(name)-20s | %(levelname)-8s | %(message)s"
